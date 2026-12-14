@@ -46,7 +46,9 @@ webview_name="WebView2-Fixed-151.0.4129.107-x64.zip"
 mkdir -p "$CACHE_DIR"
 
 download_cached_asset() {
-  local name="$1" checksum="$2" cache="$CACHE_DIR/$name" tmp="$TMP/$name"
+  local name="$1" checksum="$2" cache tmp
+  cache="$CACHE_DIR/$name"
+  tmp="$TMP/$name"
 
   if [ -f "$cache" ] &&
      printf '%s  %s\n' "$checksum" "$cache" | sha256sum -c - >/dev/null 2>&1; then
