@@ -25,11 +25,16 @@ rm -rf -- \
   "$HOME/.local/share/Steam/compatibilitytools.d/SWG-Proton-1-test1" \
   "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/compatdata/3680833707" \
   "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/compatibilitytools.d/SWG-Proton-1-test1" \
-  "$HOME/.local/share/swg-infinity"
+  "$HOME/.local/share/swg-infinity" \
+  "$HOME/.cache/swg-infinity"
 ```
 
 The paths are deliberately limited to the fixed SWG Infinity shortcut ID,
-this repository's compatibility tool, and this repository's local data.
+this repository's compatibility tool, local data, and cached installer assets.
+
+If you created a KDE Plasma fullscreen rule for the Infinity Launcher, remove
+it separately in **System Settings > Window Management > Window Rules**. The
+rule is stored in your desktop settings, outside the game's install files.
 
 ## Install again
 
@@ -41,7 +46,8 @@ bash -c "$(curl -fsSL https://github.com/hoak2/SWG-infinity-proton/raw/refs/head
 
 Complete the official launcher setup using its default `C:\SWGInfinity`
 location, close the setup window, return to Konsole, and press Enter. Then
-switch to Gaming Mode and start **SWG Infinity**.
+start **SWG Infinity** from the Steam library. Use Gaming Mode on Steam Deck;
+on Fedora KDE Plasma, start it from the desktop Steam library.
 
 On Fedora KDE Plasma, the installer uses the native desktop Steam launch
 behavior. The Steam Deck-only `ENABLE_GAMESCOPE_WSI=0` workaround is not

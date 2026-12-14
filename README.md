@@ -4,7 +4,7 @@ Fedora KDE Plasma, Fedora Steam Deck, and native Steam installer plus custom
 Proton build for SWG Infinity. It installs the official launcher, WebView2
 runtime, Proton runner, and a ready-to-use Steam shortcut.
 
-**Current project version:** `0.1.0`
+**Current project version:** `0.1.1`
 
 See [CHANGELOG.md](CHANGELOG.md) for release changes.
 
@@ -31,13 +31,30 @@ bash -c "$(curl -fsSL https://github.com/hoak2/SWG-infinity-proton/raw/refs/head
 
 Complete the official setup at its default location, close it, then return to
 Konsole and press Enter. Start **SWG Infinity** from the Steam library.
-The installer configures the SWG client for fullscreen while preserving its
-current resolution settings.
+The installer sets the SWG game's `client.cfg` to fullscreen while preserving
+its current resolution settings. This does not make the Infinity Launcher
+window itself fullscreen.
 
 The installer detects native Steam under `~/.local/share/Steam` and Flatpak
 Steam under `~/.var/app/com.valvesoftware.Steam/.local/share/Steam`.
 Verified Proton and WebView2 assets are cached under
 `~/.cache/swg-infinity`; the launcher setup is reused while it is unchanged.
+
+## Fullscreen launcher window on KDE Plasma
+
+The Infinity Launcher window itself must be put into fullscreen by KDE. To
+make the setting persistent:
+
+1. Open the Infinity Launcher and press `Alt+F3`.
+2. Select **More Actions > Configure Special Application Settings** (the menu
+   may say **Configure Special Window Settings**).
+3. Use **Detect Window Properties** and click the Launcher window.
+4. Add the **Fullscreen** property, set it to **Force: Yes**, then apply the
+   rule and restart the Launcher.
+
+This KWin rule is separate from the in-game `client.cfg` setting. On Steam
+Deck it applies only in Desktop Mode; Gaming Mode uses Gamescope instead of
+KWin to manage the app window.
 
 > [!NOTE]
 > On the Steam Deck, start the finished shortcut in Gaming Mode. On Fedora

@@ -234,7 +234,7 @@ else:
 
 path.write_text("".join(lines), encoding="utf-8", errors="surrogateescape", newline="")
 PY
-echo "Configured SWG client for fullscreen: $client_config"
+echo "Configured SWG game client for fullscreen: $client_config"
 
 python3 "$SHORTCUT_HELPER" \
   "$SHORTCUTS_VDF" \
