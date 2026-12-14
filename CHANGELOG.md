@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.1.2
+
+- Added an experimental Lutris guide based on a community-reported setup.
+
 ## 0.1.1
 
 - Clarified that automatic fullscreen configuration applies to the SWG game,
