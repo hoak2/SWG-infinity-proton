@@ -4,6 +4,10 @@ Fedora KDE Plasma, Fedora Steam Deck, and native Steam installer plus custom
 Proton build for SWG Infinity. It installs the official launcher, WebView2
 runtime, Proton runner, and a ready-to-use Steam shortcut.
 
+**Current project version:** `0.1.0`
+
+See [CHANGELOG.md](CHANGELOG.md) for release changes.
+
 ## Install on Fedora 45 with KDE Plasma
 
 Steam must be installed and opened once before running the installer. The

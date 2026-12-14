@@ -8,6 +8,7 @@ readonly BASE_COMMIT="c3d17566e1bd15aa47537390fc99402782f50e3f"
 readonly WINE_COMMIT="299693a0002d839eac479514b4ef44de19bf73a9"
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+readonly PROJECT_VERSION="$(cat "$SCRIPT_DIR/VERSION")"
 WORK_ROOT="${SWG_PROTON_WORK_ROOT:-$HOME/.cache/swg-proton-build}"
 OUTPUT_DIR="${SWG_PROTON_OUTPUT_DIR:-$SCRIPT_DIR/dist}"
 CONTAINER_ENGINE="${CONTAINER_ENGINE:-docker}"
@@ -94,6 +95,7 @@ cp "$upstream_archive" "$archive"
 sha256sum "$archive" > "$archive.sha256"
 
 cat > "$OUTPUT_DIR/$BUILD_NAME.build-info.txt" <<EOF
+project_version=$PROJECT_VERSION
 build_name=$BUILD_NAME
 dwproton_branch=$BASE_BRANCH
 dwproton_commit=$BASE_COMMIT
