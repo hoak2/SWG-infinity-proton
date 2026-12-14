@@ -128,7 +128,7 @@ fi
 cat > "$INSTALLER_FILE" <<'LUTRIS_YAML'
 name: "SWG Infinity"
 game_slug: swg-infinity
-version: "0.2.5"
+version: "0.2.6"
 slug: swg-infinity-lutris
 runner: wine
 script:
@@ -150,17 +150,11 @@ script:
     - execute:
         file: /usr/bin/true
         disable_runtime: true
-    - task:
-        name: winetricks
-        app: "--gui"
-        prefix: "$GAMEDIR"
-        arch: win64
-        silent: false
-        description: "In Winetricks, run the WebView2 Evergreen Bootstrapper."
 LUTRIS_YAML
 
 echo "Adding SWG Infinity to Lutris with $RUNNER_VERSION."
 echo "When Lutris asks for the install directory, select this exact path: $PREFIX"
-echo "In Winetricks, choose the default prefix, then 'Run an arbitrary executable' and select:"
+echo "After Lutris creates the game entry, install WebView2 from that entry's Winetricks menu."
+echo "Choose the default prefix, then 'Run an arbitrary executable' and select:"
 echo "  C:\\MicrosoftEdgeWebView2Setup.exe"
 "${LUTRIS_COMMAND[@]}" --install "$INSTALLER_FILE"

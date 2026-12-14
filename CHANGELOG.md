@@ -2,11 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.6
+
+- Move the interactive Winetricks WebView2 step after Lutris creates the game
+  entry, so the Wine runner has its configured launcher executable.
+- Document installing WebView2 from the created game's Winetricks menu.
+
 ## 0.2.5
 
 - Return Lutris to the community-reported WebView2 Evergreen Bootstrapper
-  installation through Winetricks in the GE-Proton prefix.
-- Remove the fixed WebView2 path and additional Wayland environment override.
+  workflow through Winetricks in the GE-Proton prefix.
 
 ## 0.2.4
 
