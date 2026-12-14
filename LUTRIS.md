@@ -20,20 +20,21 @@ Run the installer from a terminal:
 bash -c "$(curl -fsSL https://github.com/hoak2/SWG-infinity-proton/raw/refs/heads/main/install-lutris.sh)"
 ```
 
-The script downloads and caches the Launcher setup and fixed WebView2 archive
-under `${XDG_CACHE_HOME:-~/.cache}/swg-infinity/lutris-downloads/`. It installs
-the Launcher under system Wine; complete the setup and keep the suggested
-`C:\SWGInfinity` destination. It extracts WebView2 into the prefix and points
-the Lutris entry at that bundled runtime. Finally, Lutris opens a short
-registration installer. Select the same prefix directory shown in the
-terminal (by default `~/Games/swg-infinity`).
+The script downloads and caches the Launcher setup and WebView2 Evergreen
+Bootstrapper under `${XDG_CACHE_HOME:-~/.cache}/swg-infinity/lutris-downloads/`.
+It installs the Launcher under system Wine; complete the setup and keep the
+suggested `C:\SWGInfinity` destination. Lutris then opens Winetricks using the
+GE-Proton prefix. In Winetricks, select the default prefix, choose **Run an
+arbitrary executable (.exe/.msi/.msu)**, and run
+`C:\MicrosoftEdgeWebView2Setup.exe`. Complete the Evergreen installation and
+finish the Lutris installer. When Lutris asks for the install directory,
+select the same prefix shown in the terminal (by default `~/Games/swg-infinity`).
 
 The resulting Lutris entry uses GE-Proton10-34, disables Fsync and Mouse Warp
-Override, and uses the same fixed WebView2 runtime and browser flags as the
-Steam setup. The same prefix is installed with system Wine, avoiding the
-GE-Proton/UMU setup failure reported with the Launcher installer. Lutris only
-registers the existing prefix; GE-Proton may initialize or update it the first
-time the game starts.
+Override, and disables WebView2 GPU acceleration. The Launcher is installed
+with system Wine; Winetricks installs the Evergreen runtime into the GE-Proton
+prefix as in the community-reported setup. Lutris may initialize or update
+that prefix the first time the game starts.
 
 You can override the default prefix with `SWG_LUTRIS_PREFIX=/path/to/prefix`.
 To use a non-standard system Wine executable, set `WINE_COMMAND` to its path.
@@ -57,4 +58,4 @@ installation.
   guarantee that other versions or games will work.
 - This guide does not configure the separate Steam installation, its custom
   Proton tool, or the Steam shortcut.
-- The Launcher setup requires an internet connection during installation.
+- The Evergreen Bootstrapper requires an internet connection during setup.

@@ -2,12 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.5
+
+- Return Lutris to the community-reported WebView2 Evergreen Bootstrapper
+  installation through Winetricks in the GE-Proton prefix.
+- Remove the fixed WebView2 path and additional Wayland environment override.
+
 ## 0.2.4
 
-- Use the same fixed WebView2 runtime and browser path as the working Steam
-  setup for Lutris.
-- Set Lutris environment options for WebView2 and XWayland consistently with
-  the Steam launch configuration.
+- Temporarily switched the Lutris WebView2 configuration to the fixed runtime
+  used by the Steam setup.
 
 ## 0.2.3
 
