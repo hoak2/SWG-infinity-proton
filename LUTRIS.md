@@ -29,10 +29,22 @@ The resulting Lutris entry is configured to use GE-Proton10-34, disable
 Fsync, disable Mouse Warp Override, and pass WebView2 flags that turn off GPU
 acceleration. These are the options from the community report.
 
+The installer saves the downloads with `.exe` filenames so Lutris runs them
+through Proton as Windows installers. It also disables Fsync in both the
+installer environment and the saved game configuration.
+
 The installer YAML is kept under `${XDG_CACHE_HOME:-~/.cache}/swg-infinity/`
 for native Lutris, or Lutris's Flatpak data directory when using Flatpak.
 Lutris downloads the Launcher installer and the WebView2 bootstrapper directly
 from their respective providers.
+
+## Retry after an earlier failed install
+
+If an earlier run created the Lutris entry but reported that the executable
+was missing, remove that failed **SWG Infinity** entry in Lutris and delete
+only the install directory you selected for its prefix (for example
+`~/Games/swg-infinity`). Then run the updated installer command above again.
+Do not delete the shared GE-Proton runner.
 
 ## Known limitations
 

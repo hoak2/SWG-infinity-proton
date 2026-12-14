@@ -71,10 +71,16 @@ script:
     MouseWarpOverride: "disable"
   system:
     env:
+      WINEFSYNC: "0"
+      PROTON_NO_FSYNC: "1"
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--disable-gpu --disable-gpu-compositing --disable-features=Vulkan"
   files:
-    - launcher: https://updater.swginfinity.com/api/v2/launcher/download
-    - webview2: https://go.microsoft.com/fwlink/p/?LinkId=2124703
+    - launcher:
+        url: https://updater.swginfinity.com/api/v2/launcher/download
+        filename: Infinity-Launcher-Setup.exe
+    - webview2:
+        url: https://go.microsoft.com/fwlink/p/?LinkId=2124703
+        filename: MicrosoftEdgeWebView2Setup.exe
   installer:
     - task:
         name: create_prefix

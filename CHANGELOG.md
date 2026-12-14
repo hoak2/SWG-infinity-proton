@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.1
+
+- Fixed Lutris downloads to retain `.exe` filenames so Wine launches both
+  installers as Windows executables.
+- Explicitly disabled Fsync in the Lutris install tasks as well as the saved
+  game runner configuration.
+
 ## 0.2.0
 
 - Added a separate Lutris installer that creates its own prefix and entry.
