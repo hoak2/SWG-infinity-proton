@@ -46,28 +46,34 @@ webview_name="WebView2-Fixed-151.0.4129.107-x64.zip"
 mkdir -p "$CACHE_DIR"
 
 download_cached_asset() {
-  local name="$1" checksum="$2" cache tmp
-  cache="$CACHE_DIR/$name"
-  tmp="$TMP/$name"
+  local asset_name asset_checksum cache tmp
+  if [ "$#" -ne 2 ]; then
+    echo "download_cached_asset requires an asset name and checksum." >&2
+    return 2
+  fi
+  asset_name="$1"
+  asset_checksum="$2"
+  cache="$CACHE_DIR/$asset_name"
+  tmp="$TMP/$asset_name"
 
   if [ -f "$cache" ] &&
-     printf '%s  %s\n' "$checksum" "$cache" | sha256sum -c - >/dev/null 2>&1; then
+     printf '%s  %s\n' "$asset_checksum" "$cache" | sha256sum -c - >/dev/null 2>&1; then
     echo "Using cached asset: $cache"
     cp "$cache" "$tmp"
     return
   fi
 
-  if asset_url "$name" >/dev/null 2>&1; then
-    download_asset "$name" "$tmp"
+  if asset_url "$asset_name" >/dev/null 2>&1; then
+    download_asset "$asset_name" "$tmp"
   else
-    case "$name" in
+    case "$asset_name" in
       "$runner_name") download_parts "runner.part." 6 "$tmp" ;;
       "$webview_name") download_parts "webview.part." 6 "$tmp" ;;
-      *) echo "release asset not found: $name" >&2; exit 1 ;;
+      *) echo "release asset not found: $asset_name" >&2; exit 1 ;;
     esac
   fi
 
-  printf '%s  %s\n' "$checksum" "$tmp" | sha256sum -c -
+  printf '%s  %s\n' "$asset_checksum" "$tmp" | sha256sum -c -
   cp "$tmp" "$cache"
 }
 
