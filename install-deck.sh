@@ -55,6 +55,25 @@ detect_steam || {
   exit 1
 }
 
+steam_is_running() {
+  pgrep -x steam >/dev/null 2>&1 ||
+    pgrep -x steamwebhelper >/dev/null 2>&1 ||
+    pgrep -f '(^|[[:space:]])flatpak([[:space:]].*)?[[:space:]]com\.valvesoftware\.Steam([[:space:]]|$)' >/dev/null 2>&1
+}
+
+start_steam() {
+  local log="$STATE_DIR/steam.log"
+  mkdir -p "$STATE_DIR"
+  nohup "${STEAM_COMMAND[@]}" -silent >"$log" 2>&1 &
+  for _ in $(seq 1 30); do
+    steam_is_running && return 0
+    sleep 1
+  done
+  echo "Steam did not start. Startup log:" >&2
+  cat "$log" >&2 || true
+  return 1
+}
+
 STEAM_TOOLS="$STEAM_ROOT/compatibilitytools.d"
 TOOL_DIR="$STEAM_TOOLS/$BUILD_NAME"
 COMPAT_DIR="$STEAM_ROOT/steamapps/compatdata/$APP_ID"
@@ -68,14 +87,14 @@ trap 'rm -rf "$tmp"' EXIT
 
 test -f "$CONFIG_VDF" || { echo "Steam config not found: $CONFIG_VDF" >&2; exit 1; }
 
-if pgrep -x steam >/dev/null 2>&1; then
+if steam_is_running; then
   echo "Stopping Steam before updating its shortcut database..."
   "${STEAM_COMMAND[@]}" -shutdown >/dev/null 2>&1 || true
   for _ in $(seq 1 30); do
-    pgrep -x steam >/dev/null 2>&1 || break
+    steam_is_running || break
     sleep 1
   done
-  pgrep -x steam >/dev/null 2>&1 && {
+  steam_is_running && {
     echo "Steam is still running. Exit Steam completely and rerun the installer." >&2
     exit 1
   }
@@ -126,11 +145,7 @@ python3 "$SHORTCUT_HELPER" \
   "$installer_options"
 
 echo "Starting the Infinity Launcher setup through Steam and $BUILD_NAME..."
-nohup "${STEAM_COMMAND[@]}" -silent >/dev/null 2>&1 &
-for _ in $(seq 1 30); do
-  pgrep -x steam >/dev/null 2>&1 && break
-  sleep 1
-done
+start_steam || exit 1
 sleep 3
 "${STEAM_COMMAND[@]}" "steam://rungameid/$APP_ID" >/dev/null 2>&1 || true
 echo
@@ -139,10 +154,10 @@ read -r -p "Then return here and press Enter to finalize the Steam shortcut... "
 
 "${STEAM_COMMAND[@]}" -shutdown >/dev/null 2>&1 || true
 for _ in $(seq 1 30); do
-  pgrep -x steam >/dev/null 2>&1 || break
+  steam_is_running || break
   sleep 1
 done
-pgrep -x steam >/dev/null 2>&1 && {
+steam_is_running && {
   echo "Steam is still running. Exit Steam completely and rerun the installer." >&2
   exit 1
 }
@@ -158,6 +173,64 @@ if [ -z "$launcher" ] || [ ! -f "$launcher" ]; then
 fi
 
 launcher_dir="$(dirname "$launcher")"
+client_dir="$launcher_dir"
+client_exe="$(find "$launcher_dir" -type f \( -iname 'swgclient_r.exe' -o -iname 'swgclient.exe' \) -print -quit)"
+if [ -n "$client_exe" ]; then
+  client_dir="$(dirname "$client_exe")"
+fi
+client_config="$client_dir/client.cfg"
+if [ -f "$client_config" ]; then
+  cp -a "$client_config" "$BACKUP_DIR/client.cfg"
+fi
+python3 - "$client_config" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+path = Path(sys.argv[1])
+if path.exists():
+    with path.open(encoding="utf-8", errors="surrogateescape", newline="") as config:
+        text = config.read()
+else:
+    text = ""
+lines = text.splitlines(keepends=True)
+newline = "\r\n" if "\r\n" in text else "\n"
+section_start = None
+section_end = None
+
+for index, line in enumerate(lines):
+    match = re.match(r"\s*\[([^]]+)\]", line)
+    if match:
+        if section_start is not None:
+            section_end = index
+            break
+        if match.group(1).casefold() == "sharedfoundation":
+            section_start = index
+
+if section_start is None:
+    if lines and not lines[-1].endswith(("\n", "\r")):
+        lines[-1] += newline
+    lines.extend(["[SharedFoundation]" + newline, "\twindowed=false" + newline])
+else:
+    if section_end is None:
+        section_end = len(lines)
+    setting = re.compile(r"(?<![\w])windowed\s*=\s*(?:true|false|[01])", re.IGNORECASE)
+    found = False
+    for index in range(section_start + 1, section_end):
+        if re.match(r"\s*\[", lines[index]):
+            break
+        if setting.search(lines[index]):
+            lines[index] = setting.sub("windowed=false", lines[index])
+            found = True
+    if not found:
+        if section_end and not lines[section_end - 1].endswith(("\n", "\r")):
+            lines[section_end - 1] += newline
+        lines.insert(section_end, "\twindowed=false" + newline)
+
+path.write_text("".join(lines), encoding="utf-8", errors="surrogateescape", newline="")
+PY
+echo "Configured SWG client for fullscreen: $client_config"
+
 python3 "$SHORTCUT_HELPER" \
   "$SHORTCUTS_VDF" \
   "$CONFIG_VDF" \
@@ -168,7 +241,7 @@ python3 "$SHORTCUT_HELPER" \
   "$launcher_dir" \
   "$launch_options"
 
-nohup "${STEAM_COMMAND[@]}" -silent >/dev/null 2>&1 &
+start_steam || exit 1
 
 cat <<EOF
 Installed runner: $TOOL_DIR
