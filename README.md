@@ -27,6 +27,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/hoak2/SWG-infinity-proto
 
 Complete the official setup at its default location, close it, then return to
 Konsole and press Enter. Start **SWG Infinity** from the Steam library.
+The installer configures the SWG client for fullscreen while preserving its
+current resolution settings.
 
 The installer detects native Steam under `~/.local/share/Steam` and Flatpak
 Steam under `~/.var/app/com.valvesoftware.Steam/.local/share/Steam`.
