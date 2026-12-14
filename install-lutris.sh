@@ -83,14 +83,12 @@ script:
         filename: MicrosoftEdgeWebView2Setup.exe
   installer:
     - task:
-        name: create_prefix
-        prefix: "$GAMEDIR"
-        arch: win64
-    - task:
         name: wineexec
         executable: launcher
+        args: '/D=C:\\SWGInfinity'
         prefix: "$GAMEDIR"
         arch: win64
+        working_dir: "$GAMEDIR"
         description: "Complete the SWG Infinity Launcher setup."
     - task:
         name: wineexec

@@ -32,6 +32,8 @@ acceleration. These are the options from the community report.
 The installer saves the downloads with `.exe` filenames so Lutris runs them
 through Proton as Windows installers. It also disables Fsync in both the
 installer environment and the saved game configuration.
+The launcher setup receives the same `C:\SWGInfinity` installation path as
+the Steam setup.
 
 The installer YAML is kept under `${XDG_CACHE_HOME:-~/.cache}/swg-infinity/`
 for native Lutris, or Lutris's Flatpak data directory when using Flatpak.

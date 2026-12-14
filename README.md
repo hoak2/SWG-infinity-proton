@@ -5,7 +5,7 @@ Infinity, with a separate Lutris installer. The Steam installer installs the
 official launcher, WebView2 runtime, Proton runner, and a ready-to-use Steam
 shortcut.
 
-**Current project version:** `0.2.1`
+**Current project version:** `0.2.2`
 
 See [CHANGELOG.md](CHANGELOG.md) for release changes.
 

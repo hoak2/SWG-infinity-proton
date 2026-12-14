@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.2
+
+- Pass the expected `C:\SWGInfinity` destination to the Lutris launcher setup.
+- Let Lutris create the prefix as part of the installer task instead of
+  running a separate prefix task that emitted a spurious executable error.
+
 ## 0.2.1
 
 - Fixed Lutris downloads to retain `.exe` filenames so Wine launches both
