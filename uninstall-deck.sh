@@ -2,7 +2,16 @@
 set -euo pipefail
 
 readonly BUILD_NAME="SWG-Proton-1-test1"
-STEAM_TOOL="$HOME/.steam/root/compatibilitytools.d/$BUILD_NAME"
+if [ -d "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/compatibilitytools.d/$BUILD_NAME" ]; then
+  STEAM_TOOL="$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/compatibilitytools.d/$BUILD_NAME"
+elif [ -d "$HOME/.steam/root/compatibilitytools.d/$BUILD_NAME" ]; then
+  STEAM_TOOL="$HOME/.steam/root/compatibilitytools.d/$BUILD_NAME"
+elif [ -d "$HOME/.local/share/Steam/compatibilitytools.d/$BUILD_NAME" ]; then
+  STEAM_TOOL="$HOME/.local/share/Steam/compatibilitytools.d/$BUILD_NAME"
+else
+  echo "Custom Proton build was not found in a Steam compatibility-tools directory."
+  exit 0
+fi
 timestamp="$(date +%Y%m%d-%H%M%S)"
 
 # Keep the runner recoverable instead of deleting it.

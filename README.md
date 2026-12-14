@@ -1,37 +1,55 @@
 # SWG Infinity Proton
 
-Steam Deck installer and custom Proton build for SWG Infinity. It installs the
-official launcher, WebView2 runtime, Proton runner, and a ready-to-use Steam
-shortcut.
+Fedora KDE Plasma, Fedora Steam Deck, and native Steam installer plus custom
+Proton build for SWG Infinity. It installs the official launcher, WebView2
+runtime, Proton runner, and a ready-to-use Steam shortcut.
 
-## Install
+## Install on Fedora 45 with KDE Plasma
 
-In Desktop Mode, open Konsole and run:
+Steam must be installed and opened once before running the installer. The
+Fedora package is normally provided by RPM Fusion:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/Einharr/SWG-infinity-proton/main/install.sh)"
+sudo dnf install steam
+```
+
+Flatpak Steam is also supported:
+
+```bash
+flatpak install flathub com.valvesoftware.Steam
+```
+
+Open Konsole and run:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/hoak2/SWG-infinity-proton/main/install.sh)"
 ```
 
 Complete the official setup at its default location, close it, then return to
-Konsole and press Enter. Start **SWG Infinity** from Gaming Mode.
+Konsole and press Enter. Start **SWG Infinity** from the Steam library.
+
+The installer detects native Steam under `~/.local/share/Steam` and Flatpak
+Steam under `~/.var/app/com.valvesoftware.Steam/.local/share/Steam`.
 
 > [!NOTE]
-> The on-screen keyboard may not open in Desktop Mode. It works normally in
-> Gaming Mode.
+> On the Steam Deck, start the finished shortcut in Gaming Mode. On Fedora
+> KDE Plasma, start it directly from the Steam desktop library.
 
 For a clean reinstall, see [UNINSTALL.md](UNINSTALL.md).
 
 ## How it works
 
 `install.sh` downloads and verifies the prebuilt Proton and WebView2 release
-assets. `install-deck.sh` installs them, runs the official launcher setup in a
-dedicated prefix, and creates the Steam shortcut.
+assets from Einharr's upstream releases and fetches the installer scripts from
+this fork. `install-deck.sh` detects native or Flatpak Steam, installs the
+runner and WebView2, runs the official launcher setup in a dedicated prefix,
+and creates the Steam shortcut.
 
 The shortcut uses `SWG-Proton-1-test1` and these Launch Options (the installer
 substitutes the actual home directory):
 
 ```text
-ENABLE_GAMESCOPE_WSI=0 WAYLAND_DISPLAY= WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--disable-gpu --disable-gpu-compositing --disable-features=Vulkan" WEBVIEW2_BROWSER_EXECUTABLE_FOLDER="Z:\home\deck\.local\share\swg-infinity\webview2-fixed" WINEDLLOVERRIDES="mscoree,mshtml=" %command%
+WAYLAND_DISPLAY= WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--disable-gpu --disable-gpu-compositing --disable-features=Vulkan" WEBVIEW2_BROWSER_EXECUTABLE_FOLDER="Z:\home\your-user\.local\share\swg-infinity\webview2-fixed" WINEDLLOVERRIDES="mscoree,mshtml=" %command%
 ```
 
 ## Build
@@ -47,7 +65,7 @@ The runner, checksum, and build metadata are written to `dist/`.
 ## Files
 
 - `build.sh`, `patches/` — reproducible Proton build.
-- `install.sh`, `install-deck.sh` — download and Deck installation.
+- `install.sh`, `install-deck.sh` — download assets and perform Fedora/Steam Deck installation.
 - `steam-shortcut.py` — Steam shortcut configuration.
 - `UNINSTALL.md` — complete removal and clean reinstall.
 - GitHub Releases — prebuilt Proton and WebView2 assets.

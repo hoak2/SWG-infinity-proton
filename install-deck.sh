@@ -20,14 +20,40 @@ test -f "$SHORTCUT_HELPER"
 command -v curl >/dev/null
 command -v python3 >/dev/null
 
-if [ -d "$HOME/.steam/root" ]; then
-  STEAM_ROOT="$(readlink -f "$HOME/.steam/root")"
-elif [ -d "$HOME/.local/share/Steam" ]; then
-  STEAM_ROOT="$HOME/.local/share/Steam"
-else
+detect_steam() {
+  local root
+  for root in \
+    "$HOME/.steam/root" \
+    "$HOME/.local/share/Steam" \
+    "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam"; do
+    if [ -f "$(readlink -f "$root" 2>/dev/null || printf '%s' "$root")/config/config.vdf" ]; then
+      STEAM_ROOT="$(readlink -f "$root")"
+      if [[ "$root" == "$HOME/.var/app/"* ]]; then
+        STEAM_COMMAND=(flatpak run com.valvesoftware.Steam)
+      else
+        STEAM_COMMAND=(steam)
+      fi
+      return 0
+    fi
+  done
+
+  if command -v flatpak >/dev/null && flatpak info com.valvesoftware.Steam >/dev/null 2>&1; then
+    root="$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam"
+    if [ -f "$root/config/config.vdf" ]; then
+      STEAM_ROOT="$root"
+      STEAM_COMMAND=(flatpak run com.valvesoftware.Steam)
+      return 0
+    fi
+  fi
+  return 1
+}
+
+STEAM_COMMAND=()
+detect_steam || {
   echo "Steam installation was not found." >&2
+  echo "Install Steam through Fedora RPM Fusion or Flatpak, start it once, then rerun this installer." >&2
   exit 1
-fi
+}
 
 STEAM_TOOLS="$STEAM_ROOT/compatibilitytools.d"
 TOOL_DIR="$STEAM_TOOLS/$BUILD_NAME"
@@ -44,7 +70,7 @@ test -f "$CONFIG_VDF" || { echo "Steam config not found: $CONFIG_VDF" >&2; exit 
 
 if pgrep -x steam >/dev/null 2>&1; then
   echo "Stopping Steam before updating its shortcut database..."
-  steam -shutdown >/dev/null 2>&1 || true
+  "${STEAM_COMMAND[@]}" -shutdown >/dev/null 2>&1 || true
   for _ in $(seq 1 30); do
     pgrep -x steam >/dev/null 2>&1 || break
     sleep 1
@@ -83,7 +109,10 @@ test -n "$USERDATA_DIR"
 SHORTCUTS_VDF="$USERDATA_DIR/config/shortcuts.vdf"
 
 wine_webview="Z:$(printf '%s' "$WEBVIEW_DIR" | sed 's|/|\\|g')"
-launch_options="ENABLE_GAMESCOPE_WSI=0 WAYLAND_DISPLAY= WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=\"--disable-gpu --disable-gpu-compositing --disable-features=Vulkan\" WEBVIEW2_BROWSER_EXECUTABLE_FOLDER=\"$wine_webview\" WINEDLLOVERRIDES=\"mscoree,mshtml=\" %command%"
+# Fedora/KDE Plasma normally starts Steam under XWayland. Keep WAYLAND_DISPLAY
+# empty as a stable Proton/WebView2 fallback; the Deck-only Gamescope variable
+# is intentionally not used on desktops.
+launch_options="WAYLAND_DISPLAY= WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=\"--disable-gpu --disable-gpu-compositing --disable-features=Vulkan\" WEBVIEW2_BROWSER_EXECUTABLE_FOLDER=\"$wine_webview\" WINEDLLOVERRIDES=\"mscoree,mshtml=\" %command%"
 installer_options="WAYLAND_DISPLAY= %command% /D=C:\\SWGInfinity"
 
 python3 "$SHORTCUT_HELPER" \
@@ -97,18 +126,18 @@ python3 "$SHORTCUT_HELPER" \
   "$installer_options"
 
 echo "Starting the Infinity Launcher setup through Steam and $BUILD_NAME..."
-nohup steam -silent >/dev/null 2>&1 &
+nohup "${STEAM_COMMAND[@]}" -silent >/dev/null 2>&1 &
 for _ in $(seq 1 30); do
   pgrep -x steam >/dev/null 2>&1 && break
   sleep 1
 done
 sleep 3
-steam "steam://rungameid/$APP_ID" >/dev/null 2>&1 || true
+"${STEAM_COMMAND[@]}" "steam://rungameid/$APP_ID" >/dev/null 2>&1 || true
 echo
 echo "Finish the Infinity Launcher setup window and close it."
 read -r -p "Then return here and press Enter to finalize the Steam shortcut... "
 
-steam -shutdown >/dev/null 2>&1 || true
+"${STEAM_COMMAND[@]}" -shutdown >/dev/null 2>&1 || true
 for _ in $(seq 1 30); do
   pgrep -x steam >/dev/null 2>&1 || break
   sleep 1
@@ -139,7 +168,7 @@ python3 "$SHORTCUT_HELPER" \
   "$launcher_dir" \
   "$launch_options"
 
-nohup steam -silent >/dev/null 2>&1 &
+nohup "${STEAM_COMMAND[@]}" -silent >/dev/null 2>&1 &
 
 cat <<EOF
 Installed runner: $TOOL_DIR
