@@ -26,7 +26,7 @@ flatpak install flathub com.valvesoftware.Steam
 Open Konsole and run:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/hoak2/SWG-infinity-proton/main/install.sh)"
+bash -c "$(curl -fsSL https://github.com/hoak2/SWG-infinity-proton/raw/refs/heads/main/install.sh)"
 ```
 
 Complete the official setup at its default location, close it, then return to

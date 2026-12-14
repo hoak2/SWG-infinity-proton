@@ -36,7 +36,7 @@ this repository's compatibility tool, and this repository's local data.
 Run the current installer:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/hoak2/SWG-infinity-proton/main/install.sh)"
+bash -c "$(curl -fsSL https://github.com/hoak2/SWG-infinity-proton/raw/refs/heads/main/install.sh)"
 ```
 
 Complete the official launcher setup using its default `C:\SWGInfinity`

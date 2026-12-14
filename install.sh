@@ -80,9 +80,9 @@ download_cached_asset() {
 download_cached_asset "$runner_name" "$RUNNER_SHA256"
 download_cached_asset "$webview_name" "$WEBVIEW_SHA256"
 
-curl -fsSL "https://raw.githubusercontent.com/$REPO/main/install-deck.sh" \
+curl -fsSL "https://github.com/$REPO/raw/refs/heads/main/install-deck.sh" \
   -o "$TMP/install-deck.sh"
-curl -fsSL "https://raw.githubusercontent.com/$REPO/main/steam-shortcut.py" \
+curl -fsSL "https://github.com/$REPO/raw/refs/heads/main/steam-shortcut.py" \
   -o "$TMP/steam-shortcut.py"
 chmod +x "$TMP/install-deck.sh"
 
