@@ -7,6 +7,7 @@ readonly API="https://api.github.com/repos/$ASSET_REPO/releases/latest"
 readonly RUNNER_SHA256="7e0b47f9ab773b693b255748366c1c2fd41a8f9b1662962f8210c86d7c12eae0"
 readonly WEBVIEW_SHA256="7e6369c3341f941ccc062d2322f4f5afe43dbf5bb61a456765656afe65b14f1a"
 readonly TMP="$(mktemp -d)"
+readonly CACHE_DIR="${SWG_PROTON_CACHE_DIR:-$HOME/.cache/swg-infinity}"
 trap 'rm -rf "$TMP"' EXIT
 
 command -v curl >/dev/null
@@ -42,19 +43,34 @@ download_parts() {
 
 runner_name="SWG-Proton-1-test1.tar.xz"
 webview_name="WebView2-Fixed-151.0.4129.107-x64.zip"
-if asset_url "$runner_name" >/dev/null 2>&1; then
-  download_asset "$runner_name" "$TMP/$runner_name"
-else
-  download_parts "runner.part." 6 "$TMP/$runner_name"
-fi
-if asset_url "$webview_name" >/dev/null 2>&1; then
-  download_asset "$webview_name" "$TMP/$webview_name"
-else
-  download_parts "webview.part." 6 "$TMP/$webview_name"
-fi
+mkdir -p "$CACHE_DIR"
 
-printf '%s  %s\n' "$RUNNER_SHA256" "$TMP/$runner_name" | sha256sum -c -
-printf '%s  %s\n' "$WEBVIEW_SHA256" "$TMP/$webview_name" | sha256sum -c -
+download_cached_asset() {
+  local name="$1" checksum="$2" cache="$CACHE_DIR/$name" tmp="$TMP/$name"
+
+  if [ -f "$cache" ] &&
+     printf '%s  %s\n' "$checksum" "$cache" | sha256sum -c - >/dev/null 2>&1; then
+    echo "Using cached asset: $cache"
+    cp "$cache" "$tmp"
+    return
+  fi
+
+  if asset_url "$name" >/dev/null 2>&1; then
+    download_asset "$name" "$tmp"
+  else
+    case "$name" in
+      "$runner_name") download_parts "runner.part." 6 "$tmp" ;;
+      "$webview_name") download_parts "webview.part." 6 "$tmp" ;;
+      *) echo "release asset not found: $name" >&2; exit 1 ;;
+    esac
+  fi
+
+  printf '%s  %s\n' "$checksum" "$tmp" | sha256sum -c -
+  cp "$tmp" "$cache"
+}
+
+download_cached_asset "$runner_name" "$RUNNER_SHA256"
+download_cached_asset "$webview_name" "$WEBVIEW_SHA256"
 
 curl -fsSL "https://raw.githubusercontent.com/$REPO/main/install-deck.sh" \
   -o "$TMP/install-deck.sh"

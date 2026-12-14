@@ -114,7 +114,12 @@ python3 -m zipfile -e "$WEBVIEW_ZIP" "$WEBVIEW_DIR"
 test -f "$WEBVIEW_DIR/msedgewebview2.exe"
 
 installer="$STATE_DIR/Infinity-Launcher-Setup.exe"
-curl -fL "$INSTALLER_URL" -o "$installer"
+if [ -s "$installer" ]; then
+  echo "Checking cached Infinity Launcher setup..."
+  curl -fL -z "$installer" "$INSTALLER_URL" -o "$installer"
+else
+  curl -fL "$INSTALLER_URL" -o "$installer"
+fi
 test -s "$installer"
 
 if [ -n "${STEAM_USER_ID:-}" ]; then

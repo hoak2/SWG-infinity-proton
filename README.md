@@ -36,6 +36,8 @@ current resolution settings.
 
 The installer detects native Steam under `~/.local/share/Steam` and Flatpak
 Steam under `~/.var/app/com.valvesoftware.Steam/.local/share/Steam`.
+Verified Proton and WebView2 assets are cached under
+`~/.cache/swg-infinity`; the launcher setup is reused while it is unchanged.
 
 > [!NOTE]
 > On the Steam Deck, start the finished shortcut in Gaming Mode. On Fedora
