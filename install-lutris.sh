@@ -3,6 +3,24 @@ set -euo pipefail
 
 readonly RUNNER_VERSION="GE-Proton10-34"
 readonly LUTRIS_FLATPAK_ID="net.lutris.Lutris"
+readonly CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/swg-infinity/lutris-downloads"
+readonly WINE_COMMAND="${WINE_COMMAND:-wine}"
+PREFIX="${SWG_LUTRIS_PREFIX:-$HOME/Games/swg-infinity}"
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+if ! command -v "$WINE_COMMAND" >/dev/null 2>&1; then
+  echo "System Wine was not found. Install Wine and rerun this script." >&2
+  exit 1
+fi
+command -v curl >/dev/null 2>&1 || {
+  echo "curl was not found. Install curl and rerun this script." >&2
+  exit 1
+}
+command -v python3 >/dev/null 2>&1 || {
+  echo "python3 was not found. Install Python 3 and rerun this script." >&2
+  exit 1
+}
 
 if command -v lutris >/dev/null 2>&1; then
   LUTRIS_COMMAND=(lutris)
@@ -46,7 +64,63 @@ EOF
   exit 1
 fi
 
-mkdir -p "$INSTALLER_DIR"
+if [ -L "$PREFIX" ]; then
+  echo "Refusing to use a symlink as the Wine prefix: $PREFIX" >&2
+  exit 1
+fi
+mkdir -p "$PREFIX"
+PREFIX="$(cd "$PREFIX" && pwd -P)"
+mkdir -p "$CACHE_DIR" "$INSTALLER_DIR"
+
+download_cached() {
+  local name="$1" url="$2" cached="$CACHE_DIR/$1" tmp="$TMP_DIR/$1"
+  if [ -L "$cached" ]; then
+    echo "Refusing to use a symlink as a cached download: $cached" >&2
+    return 1
+  fi
+  if [ ! -s "$cached" ]; then
+    curl --fail --location --silent --show-error "$url" --output "$tmp"
+    mv "$tmp" "$cached"
+  fi
+  python3 - "$cached" <<'PY'
+import pathlib, sys
+if pathlib.Path(sys.argv[1]).read_bytes()[:2] != b"MZ":
+    raise SystemExit(f"Downloaded installer is not a Windows executable: {sys.argv[1]}")
+PY
+}
+
+readonly LAUNCHER="$CACHE_DIR/Infinity-Launcher-Setup.exe"
+readonly WEBVIEW2="$CACHE_DIR/MicrosoftEdgeWebView2Setup.exe"
+download_cached "Infinity-Launcher-Setup.exe" \
+  "https://updater.swginfinity.com/api/v2/launcher/download"
+download_cached "MicrosoftEdgeWebView2Setup.exe" \
+  "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+
+if [ ! -f "$PREFIX/system.reg" ]; then
+  echo "Initializing the Wine prefix with system Wine: $PREFIX"
+  WINEPREFIX="$PREFIX" WINEARCH=win64 "$WINE_COMMAND" wineboot -u
+fi
+
+readonly LAUNCHER_EXE="$PREFIX/drive_c/SWGInfinity/infinity-launcher.exe"
+if [ ! -f "$LAUNCHER_EXE" ]; then
+  echo "Starting the SWG Infinity Launcher setup with system Wine."
+  echo "Complete the setup window, keeping the installation folder C:\\SWGInfinity."
+  WINEPREFIX="$PREFIX" WINEARCH=win64 WINEFSYNC=0 \
+    "$WINE_COMMAND" "$LAUNCHER" '/D=C:\SWGInfinity'
+else
+  echo "Using the existing SWG Infinity Launcher installation."
+fi
+
+echo "Installing Microsoft WebView2 in the same Wine prefix."
+WINEPREFIX="$PREFIX" WINEARCH=win64 WINEFSYNC=0 \
+  "$WINE_COMMAND" "$WEBVIEW2"
+
+if [ ! -f "$LAUNCHER_EXE" ]; then
+  echo "The launcher was not installed at the expected path: $LAUNCHER_EXE" >&2
+  echo "Complete the Launcher setup before rerunning this script." >&2
+  exit 1
+fi
+
 readonly INSTALLER_FILE="$INSTALLER_DIR/swg-infinity-lutris-installer.yml"
 if [ -L "$INSTALLER_FILE" ]; then
   echo "Refusing to overwrite symlink: $INSTALLER_FILE" >&2
@@ -56,7 +130,7 @@ fi
 cat > "$INSTALLER_FILE" <<'LUTRIS_YAML'
 name: "SWG Infinity"
 game_slug: swg-infinity
-version: "community-setup"
+version: "0.2.3"
 slug: swg-infinity-lutris
 runner: wine
 script:
@@ -74,30 +148,12 @@ script:
       WINEFSYNC: "0"
       PROTON_NO_FSYNC: "1"
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--disable-gpu --disable-gpu-compositing --disable-features=Vulkan"
-  files:
-    - launcher:
-        url: https://updater.swginfinity.com/api/v2/launcher/download
-        filename: Infinity-Launcher-Setup.exe
-    - webview2:
-        url: https://go.microsoft.com/fwlink/p/?LinkId=2124703
-        filename: MicrosoftEdgeWebView2Setup.exe
   installer:
-    - task:
-        name: wineexec
-        executable: launcher
-        args: '/D=C:\\SWGInfinity'
-        prefix: "$GAMEDIR"
-        arch: win64
-        working_dir: "$GAMEDIR"
-        description: "Complete the SWG Infinity Launcher setup."
-    - task:
-        name: wineexec
-        executable: webview2
-        prefix: "$GAMEDIR"
-        arch: win64
-        description: "Install the Microsoft WebView2 Evergreen Runtime."
+    - execute:
+        file: /usr/bin/true
+        disable_runtime: true
 LUTRIS_YAML
 
-echo "Starting the Lutris installer."
-echo "Choose an install directory when Lutris prompts; that directory is also the Wine prefix."
+echo "Adding SWG Infinity to Lutris with $RUNNER_VERSION."
+echo "When Lutris asks for the install directory, select this exact path: $PREFIX"
 "${LUTRIS_COMMAND[@]}" --install "$INSTALLER_FILE"

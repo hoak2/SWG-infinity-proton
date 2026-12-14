@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.3
+
+- Install the Lutris Launcher and WebView2 setup with system Wine, then
+  register the same prefix with GE-Proton10-34 for gameplay.
+- Cache the Lutris setup downloads and document the new prefix and runner
+  requirements.
+
 ## 0.2.2
 
 - Pass the expected `C:\SWGInfinity` destination to the Lutris launcher setup.

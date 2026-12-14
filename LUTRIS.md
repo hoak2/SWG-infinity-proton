@@ -1,18 +1,18 @@
 # Lutris setup (experimental)
 
-The separate `install-lutris.sh` script creates a Lutris install entry and
-dedicated Wine prefix, then asks Lutris to install the official Launcher and
-WebView2 Evergreen Runtime. This is based on a community-reported setup and
-is experimental. Lutris, Wine runners, and WebView2 updates can change these
-steps.
+The separate `install-lutris.sh` script uses system Wine to install the official
+Launcher and WebView2 Evergreen Runtime into a Wine prefix, then registers that
+prefix in Lutris with GE-Proton10-34 for launching the game. This is based on a
+community-reported setup and is experimental. Lutris, Wine runners, and
+WebView2 updates can change these steps.
 
 ## Before running the installer
 
-Install Lutris and **GE-Proton10-34** first. Use ProtonUp-Qt and select Lutris
-as the runner installation target. The script checks Lutris's standard runner
-directories and stops if that version is not found. For a custom runner
-directory, set `LUTRIS_WINE_RUNNERS_DIR` to the directory containing the
-`GE-Proton10-34` runner.
+Install system Wine, Lutris, and **GE-Proton10-34** first. Use ProtonUp-Qt and
+select Lutris as the runner installation target. The script checks Lutris's
+standard runner directories and stops if that version is not found. For a
+custom runner directory, set `LUTRIS_WINE_RUNNERS_DIR` to the directory
+containing the `GE-Proton10-34` runner.
 
 Run the installer from a terminal:
 
@@ -20,38 +20,37 @@ Run the installer from a terminal:
 bash -c "$(curl -fsSL https://github.com/hoak2/SWG-infinity-proton/raw/refs/heads/main/install-lutris.sh)"
 ```
 
-Lutris opens an installer. Choose an install directory when prompted; it will
-also be the Wine prefix. Complete the official Launcher setup when its window
-opens. Lutris then runs the WebView2 Evergreen Bootstrapper in that same
-prefix. The Steam-specific Fixed Version WebView2 archive is not used.
+The script downloads and caches the two Windows installers under
+`${XDG_CACHE_HOME:-~/.cache}/swg-infinity/lutris-downloads/`. The Launcher
+setup opens under system Wine; complete it and keep the suggested
+`C:\SWGInfinity` destination. WebView2 is then installed in the same prefix.
+Finally, Lutris opens a short registration installer. Select the same prefix
+directory shown in the terminal (by default `~/Games/swg-infinity`).
 
-The resulting Lutris entry is configured to use GE-Proton10-34, disable
-Fsync, disable Mouse Warp Override, and pass WebView2 flags that turn off GPU
-acceleration. These are the options from the community report.
+The resulting Lutris entry uses GE-Proton10-34, disables Fsync and Mouse Warp
+Override, and passes WebView2 flags that turn off GPU acceleration. The same
+prefix is installed with system Wine, avoiding the GE-Proton/UMU setup failure
+reported with the Launcher installer. Lutris only registers the existing
+prefix; GE-Proton may initialize or update it the first time the game starts.
 
-The installer saves the downloads with `.exe` filenames so Lutris runs them
-through Proton as Windows installers. It also disables Fsync in both the
-installer environment and the saved game configuration.
-The launcher setup receives the same `C:\SWGInfinity` installation path as
-the Steam setup.
-
-The installer YAML is kept under `${XDG_CACHE_HOME:-~/.cache}/swg-infinity/`
-for native Lutris, or Lutris's Flatpak data directory when using Flatpak.
-Lutris downloads the Launcher installer and the WebView2 bootstrapper directly
-from their respective providers.
+You can override the default prefix with `SWG_LUTRIS_PREFIX=/path/to/prefix`.
+To use a non-standard system Wine executable, set `WINE_COMMAND` to its path.
+The Launcher and WebView2 downloads are cached; remove only those two files
+from the cache directory if you need to download fresh copies.
 
 ## Retry after an earlier failed install
 
-If an earlier run created the Lutris entry but reported that the executable
-was missing, remove that failed **SWG Infinity** entry in Lutris and delete
-only the install directory you selected for its prefix (for example
-`~/Games/swg-infinity`). Then run the updated installer command above again.
-Do not delete the shared GE-Proton runner.
+If an earlier run created a failed Lutris entry, remove that entry in Lutris
+before rerunning the updated script, and preserve its prefix files when
+prompted. The script reuses the existing prefix and cached downloads. Do not
+delete the prefix or shared GE-Proton runner unless you intend to remove that
+installation.
 
 ## Known limitations
 
 - The Launcher may crash during startup; the report says it sometimes takes
   two or three attempts before it starts reliably.
+- System Wine must be installed separately from Lutris and GE-Proton.
 - Runner behavior varies. GE-Proton10-34 is a reported working choice, not a
   guarantee that other versions or games will work.
 - This guide does not configure the separate Steam installation, its custom
