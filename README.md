@@ -1,11 +1,11 @@
 # SWG Infinity Proton
 
-Fedora KDE Plasma, Fedora Steam Deck, and native Steam installer plus custom
-Proton build for SWG Infinity, with an experimental Lutris setup guide. The
-Steam installer installs the official launcher, WebView2 runtime, Proton
-runner, and a ready-to-use Steam shortcut.
+Fedora KDE Plasma and Steam Deck installer plus custom Proton build for SWG
+Infinity, with a separate Lutris installer. The Steam installer installs the
+official launcher, WebView2 runtime, Proton runner, and a ready-to-use Steam
+shortcut.
 
-**Current project version:** `0.1.2`
+**Current project version:** `0.2.0`
 
 See [CHANGELOG.md](CHANGELOG.md) for release changes.
 
@@ -65,9 +65,17 @@ For a clean reinstall, see [UNINSTALL.md](UNINSTALL.md).
 
 ## Lutris (experimental)
 
-For a separate Lutris installation, follow [LUTRIS.md](LUTRIS.md). This
-community-reported setup uses its own Wine prefix and is not managed by the
-Steam installer in this repository.
+Install **GE-Proton10-34** for Lutris with ProtonUp-Qt, then run the separate
+Lutris installer:
+
+```bash
+bash -c "$(curl -fsSL https://github.com/hoak2/SWG-infinity-proton/raw/refs/heads/main/install-lutris.sh)"
+```
+
+It creates a separate Lutris entry and prefix, installs the launcher and
+WebView2, disables Fsync, and disables Mouse Warp Override. For details and
+known limitations, see [LUTRIS.md](LUTRIS.md). This does not change the Steam
+installation.
 
 ## How it works
 
@@ -98,7 +106,7 @@ The runner, checksum, and build metadata are written to `dist/`.
 
 - `build.sh`, `patches/` — reproducible Proton build.
 - `install.sh`, `install-deck.sh` — download assets and perform Fedora/Steam Deck installation.
-- `LUTRIS.md` — experimental Lutris setup notes.
+- `install-lutris.sh`, `LUTRIS.md` — separate experimental Lutris installer and guide.
 - `steam-shortcut.py` — Steam shortcut configuration.
 - `UNINSTALL.md` — complete removal and clean reinstall.
 - GitHub Releases — prebuilt Proton and WebView2 assets.

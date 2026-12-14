@@ -1,54 +1,38 @@
 # Lutris setup (experimental)
 
-This is a community-reported way to run the SWG Infinity Launcher through
-Lutris. It is separate from the Steam installer and is not automated or
-officially supported by this project. Lutris, Wine runners, and WebView2
-updates can change these steps.
+The separate `install-lutris.sh` script creates a Lutris install entry and
+dedicated Wine prefix, then asks Lutris to install the official Launcher and
+WebView2 Evergreen Runtime. This is based on a community-reported setup and
+is experimental. Lutris, Wine runners, and WebView2 updates can change these
+steps.
 
-## Create the Lutris entry
+## Before running the installer
 
-1. Install Lutris and add a new local game using the **Wine** runner.
-2. Set a dedicated Wine prefix for this game. Use this same prefix for the
-   launcher and WebView2 throughout the setup.
-3. In Lutris runner options, select **GE-Proton10-34** if it is available.
-   ProtonUp-Qt can install runners for Lutris. Other runner versions may work,
-   but this version was the one reported to work; newer versions may cause
-   problems with SWG itself.
-4. Disable **Fsync** and set **Mouse Warp Override** to disabled in the
-   runner options. Lutris or runner versions may label these options
-   differently.
-5. Set the game's executable to the official `Infinity-Launcher-Setup.exe`
-   and run it. Complete the installation, then update the Lutris entry to
-   launch the installed `infinity-launcher.exe` inside the same prefix.
+Install Lutris and **GE-Proton10-34** first. Use ProtonUp-Qt and select Lutris
+as the runner installation target. The script checks Lutris's standard runner
+directories and stops if that version is not found. For a custom runner
+directory, set `LUTRIS_WINE_RUNNERS_DIR` to the directory containing the
+`GE-Proton10-34` runner.
 
-## Install WebView2
+Run the installer from a terminal:
 
-The Fixed Version WebView2 runtime bundled for the Steam installer is not
-used by this Lutris procedure. Instead, download the **Evergreen Bootstrapper**
-from [Microsoft's WebView2 download page](https://developer.microsoft.com/en-us/microsoft-edge/webview2).
-The standalone installer was reported not to work in this setup.
-
-Run the bootstrapper inside the Lutris game's prefix. One reported method is:
-
-1. Open **Winetricks** for the Lutris game and choose the default
-   `WINEPREFIX` (the prefix assigned to this game).
-2. Choose **Run an arbitrary executable (.exe/.msi/.msu)**.
-3. Select the downloaded WebView2 Evergreen Bootstrapper and complete its
-   installation.
-
-Do not install WebView2 into a different prefix from the Launcher.
-
-## Reduce rendering and cursor issues
-
-In the Lutris game's system options, add this environment variable:
-
-```text
-WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--disable-gpu --disable-gpu-compositing --disable-features=Vulkan
+```bash
+bash -c "$(curl -fsSL https://github.com/hoak2/SWG-infinity-proton/raw/refs/heads/main/install-lutris.sh)"
 ```
 
-Disabling hardware acceleration was reported to help with a misaligned mouse
-cursor. These Chromium/WebView2 flags may not fix every cursor or rendering
-issue.
+Lutris opens an installer. Choose an install directory when prompted; it will
+also be the Wine prefix. Complete the official Launcher setup when its window
+opens. Lutris then runs the WebView2 Evergreen Bootstrapper in that same
+prefix. The Steam-specific Fixed Version WebView2 archive is not used.
+
+The resulting Lutris entry is configured to use GE-Proton10-34, disable
+Fsync, disable Mouse Warp Override, and pass WebView2 flags that turn off GPU
+acceleration. These are the options from the community report.
+
+The installer YAML is kept under `${XDG_CACHE_HOME:-~/.cache}/swg-infinity/`
+for native Lutris, or Lutris's Flatpak data directory when using Flatpak.
+Lutris downloads the Launcher installer and the WebView2 bootstrapper directly
+from their respective providers.
 
 ## Known limitations
 
@@ -58,3 +42,4 @@ issue.
   guarantee that other versions or games will work.
 - This guide does not configure the separate Steam installation, its custom
   Proton tool, or the Steam shortcut.
+- The Evergreen Bootstrapper requires an internet connection during setup.

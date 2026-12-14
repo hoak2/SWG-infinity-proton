@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.0
+
+- Added a separate Lutris installer that creates its own prefix and entry.
+- Configured the Lutris entry to use GE-Proton10-34, disable Fsync and Mouse
+  Warp Override, and turn off WebView2 GPU acceleration.
+- Added automatic installation of the official launcher and WebView2
+  Evergreen Runtime through Lutris.
+
 ## 0.1.2
 
 - Added an experimental Lutris guide based on a community-reported setup.

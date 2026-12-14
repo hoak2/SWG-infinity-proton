@@ -53,6 +53,14 @@ On Fedora KDE Plasma, the installer uses the native desktop Steam launch
 behavior. The Steam Deck-only `ENABLE_GAMESCOPE_WSI=0` workaround is not
 applied on desktop systems.
 
+## Remove the separate Lutris installation
+
+The Lutris installer creates a separate Lutris game entry and Wine prefix; the
+Steam cleanup commands above do not remove them. In Lutris, remove the
+**SWG Infinity** entry and its game files, or remove the install directory you
+selected when running `install-lutris.sh`. Do not remove a shared
+GE-Proton runner if other Lutris games use it.
+
 ## Disable only the custom Proton build
 
 The repository also includes `uninstall-deck.sh`. It only moves the custom
