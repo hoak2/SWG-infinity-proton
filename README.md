@@ -5,7 +5,7 @@ Infinity, with a separate Lutris installer. The Steam installer installs the
 official launcher, WebView2 runtime, Proton runner, and a ready-to-use Steam
 shortcut.
 
-**Current project version:** `0.2.3`
+**Current project version:** `0.2.4`
 
 See [CHANGELOG.md](CHANGELOG.md) for release changes.
 
@@ -72,10 +72,10 @@ then run the separate Lutris installer:
 bash -c "$(curl -fsSL https://github.com/hoak2/SWG-infinity-proton/raw/refs/heads/main/install-lutris.sh)"
 ```
 
-It installs the Launcher and WebView2 with system Wine, then creates a Lutris
-entry that uses GE-Proton10-34 to run the game. For details and known
-limitations, see [LUTRIS.md](LUTRIS.md). This does not change the Steam
-installation.
+It installs the Launcher with system Wine, uses the fixed WebView2 runtime
+from the Steam setup, then creates a GE-Proton10-34 Lutris entry. For details
+and known limitations, see [LUTRIS.md](LUTRIS.md). This does not change the
+Steam installation.
 
 ## How it works
 

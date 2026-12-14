@@ -4,6 +4,9 @@ set -euo pipefail
 readonly RUNNER_VERSION="GE-Proton10-34"
 readonly LUTRIS_FLATPAK_ID="net.lutris.Lutris"
 readonly CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/swg-infinity/lutris-downloads"
+readonly WEBVIEW2_NAME="WebView2-Fixed-151.0.4129.107-x64.zip"
+readonly WEBVIEW2_SHA256="7e6369c3341f941ccc062d2322f4f5afe43dbf5bb61a456765656afe65b14f1a"
+readonly RELEASE_API="https://api.github.com/repos/Einharr/SWG-infinity-proton/releases/latest"
 readonly WINE_COMMAND="${WINE_COMMAND:-wine}"
 PREFIX="${SWG_LUTRIS_PREFIX:-$HOME/Games/swg-infinity}"
 TMP_DIR="$(mktemp -d)"
@@ -19,6 +22,10 @@ command -v curl >/dev/null 2>&1 || {
 }
 command -v python3 >/dev/null 2>&1 || {
   echo "python3 was not found. Install Python 3 and rerun this script." >&2
+  exit 1
+}
+command -v sha256sum >/dev/null 2>&1 || {
+  echo "sha256sum was not found. Install coreutils and rerun this script." >&2
   exit 1
 }
 
@@ -90,11 +97,56 @@ PY
 }
 
 readonly LAUNCHER="$CACHE_DIR/Infinity-Launcher-Setup.exe"
-readonly WEBVIEW2="$CACHE_DIR/MicrosoftEdgeWebView2Setup.exe"
+readonly WEBVIEW2_ZIP="$CACHE_DIR/$WEBVIEW2_NAME"
 download_cached "Infinity-Launcher-Setup.exe" \
   "https://updater.swginfinity.com/api/v2/launcher/download"
-download_cached "MicrosoftEdgeWebView2Setup.exe" \
-  "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+
+if [ -L "$WEBVIEW2_ZIP" ]; then
+  echo "Refusing to use a symlink as a cached download: $WEBVIEW2_ZIP" >&2
+  exit 1
+fi
+if [ -f "$WEBVIEW2_ZIP" ] &&
+   printf '%s  %s\n' "$WEBVIEW2_SHA256" "$WEBVIEW2_ZIP" |
+     sha256sum -c - >/dev/null 2>&1; then
+  echo "Using cached WebView2 archive: $WEBVIEW2_ZIP"
+else
+  release_json="$(curl --fail --location --silent --show-error "$RELEASE_API")"
+  webview_asset_url() {
+    python3 - "$1" "$release_json" <<'PY'
+import json, sys
+name, raw = sys.argv[1], sys.argv[2]
+for asset in json.loads(raw).get("assets", []):
+    if asset.get("name") == name and asset.get("state") == "uploaded":
+        print(asset["browser_download_url"])
+        raise SystemExit
+raise SystemExit(f"release asset not found: {name}")
+PY
+  }
+  tmp_webview="$TMP_DIR/$WEBVIEW2_NAME"
+  if asset_url="$(webview_asset_url "$WEBVIEW2_NAME" 2>/dev/null)"; then
+    curl --fail --location --silent --show-error "$asset_url" --output "$tmp_webview"
+  else
+    : > "$tmp_webview"
+    for ((part=0; part<6; part++)); do
+      part_name="webview.part.$(printf '%02d' "$part")"
+      curl --fail --location --silent --show-error \
+        "$(webview_asset_url "$part_name")" >> "$tmp_webview"
+    done
+  fi
+  printf '%s  %s\n' "$WEBVIEW2_SHA256" "$tmp_webview" | sha256sum -c -
+  mv "$tmp_webview" "$WEBVIEW2_ZIP"
+fi
+
+readonly WEBVIEW2_DIR="$PREFIX/webview2-fixed"
+mkdir -p "$WEBVIEW2_DIR"
+if [ ! -f "$WEBVIEW2_DIR/msedgewebview2.exe" ]; then
+  echo "Extracting the bundled WebView2 runtime into the Wine prefix."
+  python3 -m zipfile -e "$WEBVIEW2_ZIP" "$WEBVIEW2_DIR"
+fi
+if [ ! -f "$WEBVIEW2_DIR/msedgewebview2.exe" ]; then
+  echo "The WebView2 archive did not contain msedgewebview2.exe." >&2
+  exit 1
+fi
 
 if [ ! -f "$PREFIX/system.reg" ]; then
   echo "Initializing the Wine prefix with system Wine: $PREFIX"
@@ -111,10 +163,6 @@ else
   echo "Using the existing SWG Infinity Launcher installation."
 fi
 
-echo "Installing Microsoft WebView2 in the same Wine prefix."
-WINEPREFIX="$PREFIX" WINEARCH=win64 WINEFSYNC=0 \
-  "$WINE_COMMAND" "$WEBVIEW2"
-
 if [ ! -f "$LAUNCHER_EXE" ]; then
   echo "The launcher was not installed at the expected path: $LAUNCHER_EXE" >&2
   echo "Complete the Launcher setup before rerunning this script." >&2
@@ -122,6 +170,7 @@ if [ ! -f "$LAUNCHER_EXE" ]; then
 fi
 
 readonly INSTALLER_FILE="$INSTALLER_DIR/swg-infinity-lutris-installer.yml"
+readonly WEBVIEW2_WINE_PATH="Z:$(printf '%s' "$WEBVIEW2_DIR" | sed 's|/|\\|g')"
 if [ -L "$INSTALLER_FILE" ]; then
   echo "Refusing to overwrite symlink: $INSTALLER_FILE" >&2
   exit 1
@@ -130,7 +179,7 @@ fi
 cat > "$INSTALLER_FILE" <<'LUTRIS_YAML'
 name: "SWG Infinity"
 game_slug: swg-infinity
-version: "0.2.3"
+version: "0.2.4"
 slug: swg-infinity-lutris
 runner: wine
 script:
@@ -148,11 +197,22 @@ script:
       WINEFSYNC: "0"
       PROTON_NO_FSYNC: "1"
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--disable-gpu --disable-gpu-compositing --disable-features=Vulkan"
+      WEBVIEW2_BROWSER_EXECUTABLE_FOLDER: __WEBVIEW2_FOLDER__
+      WAYLAND_DISPLAY: ""
+      WINEDLLOVERRIDES: "mscoree,mshtml="
   installer:
     - execute:
         file: /usr/bin/true
         disable_runtime: true
 LUTRIS_YAML
+
+python3 - "$INSTALLER_FILE" "$WEBVIEW2_WINE_PATH" <<'PY'
+import json, pathlib, sys
+installer = pathlib.Path(sys.argv[1])
+contents = installer.read_text()
+contents = contents.replace("__WEBVIEW2_FOLDER__", json.dumps(sys.argv[2]))
+installer.write_text(contents)
+PY
 
 echo "Adding SWG Infinity to Lutris with $RUNNER_VERSION."
 echo "When Lutris asks for the install directory, select this exact path: $PREFIX"

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.4
+
+- Use the same fixed WebView2 runtime and browser path as the working Steam
+  setup for Lutris.
+- Set Lutris environment options for WebView2 and XWayland consistently with
+  the Steam launch configuration.
+
 ## 0.2.3
 
 - Install the Lutris Launcher and WebView2 setup with system Wine, then
